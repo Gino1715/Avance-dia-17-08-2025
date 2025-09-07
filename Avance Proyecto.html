@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mi Gestor De Tareas</title>
+    <link rel="stylesheet" href="imagenlogoproyecto.png">
+</head>
+<body>
+    <div class="container">
+        <h1>Gestor de Tareas</h1>
+        <a href="logout">Cerrar Sesión</a>
+        <form action="tareas" method="post" class="form-tarea">
+            <input type="text" name="titulo" placeholder="Título" required>
+            <textarea name="descripcion" placeholder="Descripción"></textarea>
+            <input type="date" name="fechaVencimiento">
+            <button type="submit">Agregar</button>
+        </form>
+
+        <div class="lista-tareas">
+            <c:forEach var="tarea" items="${tareas}">
+                <div class="tarea ${tarea.completada ? 'completada' : ''}">
+                    <h3>${tarea.titulo}</h3>
+                    <p>${tarea.descripcion}</p>
+                    <c:if test="${tarea.fechaVencimiento != null}">
+                        <small>Vence: ${tarea.fechaVencimiento}</small>
+                    </c:if>
+                    <div class="acciones">
+                        <a href="imagenlogoproyecto.png" class="btn-completar">
+                            ${tarea.completada ? 'Reabrir' : 'Completar'}
+                        </a>
+                    </div>
+                </div>
+            </c:forEach>
+        </div>
+    </div>
+
+    <table>
+        <caption>Cantidad de Tareas 2025</caption>
+        <thead>
+            <tr>
+                <th>Titulo</th>
+                <th>descripcion</th>
+                <th>Archivos</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Programacaion</td>
+                <td>crear un desencadenador</td>
+                <td>2</td>
+            </tr>
+            <tr>
+                <td>base de datos</td>
+                <td>actualizar la date base de la utp</td>
+                <td>20</td>
+            </tr>
+        </tbody>
+        <tfoot>
+            <tr>
+                <th>cantidad de tareas</th>
+                <td>2</td>
+                <td>22</td>
+            </tr>
+        </tfoot>
+
+    </table>
+</body>
+</html>
+
+<style>
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f0f2f5;
+    margin: 0;
+    padding: 20px;
+}
+
+.encabezado {
+    text-align: center;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.encabezado h1 {
+    color: #4a2c8a;
+}
+
+.logo {
+    width: 60px;
+    margin-bottom: 10px;
+}
+
+.formulario-tarea {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+.campo input,
+.campo textarea {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse
+    margin:20px 0;
+    font-family: Arial, sans-serif;
+}
+caption{
+    caption-side: top;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+th, td{
+    padding: 10px;
+    border: 1px solid #ccc;
+    text-align: center;
+}
+thead{
+    background-color: #f2f2f2;
+}
+tfoot{
+    background-color: #e6f7ff;
+    font-weight: bold;
+}
+
+
+
+
+</style>
