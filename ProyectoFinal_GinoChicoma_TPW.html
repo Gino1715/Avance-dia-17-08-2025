@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Tareas y Herramientas</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script src="https://code.iconify.design/2/2.2.1/iconify.min.js"></script>
+
+    <style>
+        .glass {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(147, 197, 253, 0.2);
+            backdrop-filter: blur(12px);
+        }
+
+        .soft-shadow {
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.25);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 50;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: rgba(30, 41, 59, 0.9); 
+            border-radius: 24px;
+            border: 1px solid rgba(147, 197, 253, 0.3);
+            backdrop-filter: blur(16px);
+            margin: 5% auto;
+            padding: 30px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh; 
+            overflow-y: auto; 
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+            color: white;
+            animation: slideIn 0.4s;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .close-btn {
+            float: right;
+            font-size: 28px;
+            cursor: pointer;
+            color: #bfd6ff;
+            transition: color 0.2s;
+        }
+
+        .close-btn:hover {
+            color: white;
+        }
+
+        .mobile-menu {
+            display: none;
+        }
+
+        .menu-toggle:checked ~ .mobile-menu {
+            display: block;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-gradient-to-br from-blue-800 via-blue-900 to-slate-900 text-white">
+
+    <audio id="sound-action" src="https://assets.mixkit.co/sfx/download/mixkit-select-click-1109.wav"></audio>
+    <audio id="sound-done" src="https://assets.mixkit.co/sfx/download/mixkit-soft-click-1126.wav"></audio>
+
+    <header class="glass soft-shadow fixed w-full top-0 p-4 z-20">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold tracking-wide">
+                Gestor · Herramientas
+            </h1>
+
+            <nav class="hidden md:flex space-x-6 text-lg">
+                <a href="#intro" class="hover:text-blue-300 transition" onclick="closeMobileMenu()">Introducción</a>
+                <a href="#gestor" class="hover:text-blue-300 transition" onclick="closeMobileMenu()">Gestor</a>
+                <a href="#" class="hover:text-blue-300 transition" onclick="openModal('modal-herramientas')">Herramientas</a>
+            </nav>
+
+            <input type="checkbox" id="menu-toggle" class="hidden peer menu-toggle">
+            <label for="menu-toggle" class="text-3xl cursor-pointer md:hidden">
+                <span class="iconify" data-icon="mdi:menu"></span>
+            </label>
+
+            <nav class="glass absolute left-0 w-full p-4 mt-4 rounded-lg hidden peer-checked:block md:hidden space-y-3">
+                <a href="#intro" class="block hover:text-blue-300" onclick="closeMobileMenu()">Introducción</a>
+                <a href="#gestor" class="block hover:text-blue-300" onclick="closeMobileMenu()">Gestor</a>
+                <a href="#" class="block hover:text-blue-300" onclick="openModal('modal-herramientas'); closeMobileMenu()">Herramientas</a>
+            </nav>
+        </div>
+    </header>
+
+    <section id="intro" class="pt-28 pb-16 px-4 min-h-screen flex items-center">
+        <div class="max-w-4xl mx-auto text-center">
+            <div class="mb-8 soft-shadow rounded-xl overflow-hidden">
+                <img src="Abstract business background with charts graphs and calculator _ Premium AI-generated image.jpg"
+                     class="w-full rounded-xl" onerror="this.src='https://via.placeholder.com/800x400/2563eb/FFFFFF?text=Organizaci%C3%B3n+Profesional    '" />
+            </div>
+            <h2 class="text-4xl font-bold mb-6 drop-shadow-lg">
+                La Importancia de Organizar tus Tareas
+            </h2>
+            <p class="text-lg md:text-xl leading-relaxed mb-8 text-blue-100">
+                Tener un sistema organizado te ayuda a priorizar, reducir estrés, mejorar productividad
+                y mantener enfoque en tus metas. Este gestor te permite ordenar actividades, marcar avances
+                y visualizar tu progreso fácilmente.
+            </p>
+            <a href="#gestor"
+               class="px-8 py-3 bg-blue-600 hover:bg-blue-700 transition rounded-xl text-white font-semibold soft-shadow">
+                Ir al Gestor de Tareas
+            </a>
+        </div>
+    </section>
+
+    <section id="gestor" class="pb-20 px-4 min-h-screen">
+        <main class="max-w-5xl mx-auto pt-8">
+            <section class="glass soft-shadow p-6 rounded-xl mb-10">
+                <h2 class="text-2xl font-bold mb-4">Agregar Nueva Tarea</h2>
+                <form id="task-form" class="space-y-4">
+                    <input type="text" id="task-input" placeholder="Describe tu tarea..."
+                           class="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 placeholder-blue-200 text-white focus:ring-2 focus:ring-blue-400"
+                           required>
+                    <input type="date" id="task-date"
+                           class="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 text-white focus:ring-2 focus:ring-blue-400">
+                    <button type="submit"
+                            class="w-full px-4 py-3 bg-blue-600 hover:bg-blue-700 rounded-lg font-semibold soft-shadow">
+                        Agregar Tarea
+                    </button>
+                </form>
+            </section>
+
+            <audio id="add-sound">
+                <source src="https://assets.mixkit.co/sfx/preview/mixkit-fast-double-click-on-mouse-275.wav" type="audio/wav">
+            </audio>
+            <audio id="complete-sound">
+                <source src="https://assets.mixkit.co/sfx/preview/mixkit-achievement-bell-600.wav" type="audio/wav">
+            </audio>
+            <audio id="delete-sound">
+                <source src="https://assets.mixkit.co/sfx/preview/mixkit-paper-slide-1530.wav" type="audio/wav">
+            </audio>
+
+            <section class="glass soft-shadow p-6 rounded-xl">
+                <div class="flex flex-col md:flex-row justify-between items-center mb-5">
+                    <h2 class="text-2xl font-bold">Lista de Tareas</h2>
+                    <input id="search-input" type="text" placeholder="Buscar..."
+                           class="px-4 py-2 rounded-lg bg-white bg-opacity-20 placeholder-blue-200 text-white focus:ring-2 focus:ring-blue-400 w-full md:w-64 mt-3 md:mt-0">
+                </div>
+
+                <div class="overflow-x-auto rounded-xl">
+                    <table class="w-full text-left text-white">
+                        <thead class="bg-white bg-opacity-20">
+                            <tr>
+                                <th onclick="sortTable(0)" class="px-4 py-3 cursor-pointer">Título</th>
+                                <th onclick="sortTable(1)" class="px-4 py-3 cursor-pointer hidden md:table-cell">Fecha</th>
+                                <th class="px-4 py-3 hidden md:table-cell">Estado</th>
+                                <th class="px-4 py-3">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="task-table-body"></tbody>
+                    </table>
+                </div>
+
+                <p id="empty-message" class="text-center mt-3 text-blue-200">No hay tareas aún.</p>
+
+                <div class="flex justify-center items-center space-x-3 mt-5">
+                    <button id="prev-page"
+                            class="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg disabled:opacity-50">
+                        Anterior
+                    </button>
+                    <span id="page-info"></span>
+                    <button id="next-page"
+                            class="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg disabled:opacity-50">
+                        Siguiente
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <footer class="text-center mt-10 text-blue-200">
+            <p> Proyecto Final</p>
+            <p>UNIVERSIDAD TECNOLÓGICA DEL PERÚ</p>
+        </footer>
+    </section>
+
+    <div id="modal-herramientas" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('modal-herramientas')">&times;</span>
+            <h2 class="text-2xl font-bold mb-6">Herramientas Interactivas</h2>
+
+            <div class="space-y-6">
+                <div class="glass p-5">
+                    <h3 class="font-bold mb-3">1. Block de Notas</h3>
+                    <textarea id="notas-texto" rows="4" placeholder="Escribe tus notas aquí..." class="w-full mb-2 bg-white bg-opacity-10 text-white rounded-lg p-2"></textarea>
+                    <button class="btn-primary w-full" onclick="guardarNotas()">Guardar Nota</button>
+                    
+                    <h4 class="font-semibold mt-4 mb-2 text-blue-200">Historial de Notas</h4>
+                    <div id="historial-notas" class="space-y-2 max-h-40 overflow-y-auto"></div>
+                </div>
+
+                <div class="glass p-5">
+                    <h3 class="font-bold mb-3">2. Enlaces Útiles</h3>
+                    <input id="enlace-url" type="url" placeholder="https://ejemplo.com" class="w-full mb-2 bg-white bg-opacity-10 text-white p-2 rounded">
+                    <button class="btn-primary w-full mb-3" onclick="agregarEnlace()">Agregar Enlace</button>
+                    <div id="lista-enlaces" class="space-y-1"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .btn-primary {
+            background: linear-gradient(135deg, #1d4ed8, #1e40af);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        .resultado {
+            background: rgba(255,255,255,0.1);
+            padding: 8px;
+            border-radius: 8px;
+            margin-top: 8px;
+            color: white;
+        }
+    </style>
+
+    <script>
+        const taskForm = document.getElementById("task-form");
+        const taskInput = document.getElementById("task-input");
+        const taskDate = document.getElementById("task-date");
+        const taskTableBody = document.getElementById("task-table-body");
+        const emptyMessage = document.getElementById("empty-message");
+        const searchInput = document.getElementById("search-input");
+        const prevPageBtn = document.getElementById("prev-page");
+        const nextPageBtn = document.getElementById("next-page");
+        const pageInfo = document.getElementById("page-info");
+        const addSound = document.getElementById("add-sound");
+        const completeSound = document.getElementById("complete-sound");
+        const deleteSound = document.getElementById("delete-sound");
+
+        let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+        let filteredTasks = tasks;
+        let currentPage = 1;
+        const itemsPerPage = 5;
+
+        function play(sound) {
+            sound.currentTime = 0;
+            sound.play().catch(err => {
+                console.warn("🔇 Audio bloqueado:", err);
+            });
+        }
+
+        function saveTasks() {
+            localStorage.setItem("tasks", JSON.stringify(tasks));
+        }
+
+        function addTask(text, date) {
+            tasks.push({ text, date, completed: false });
+            saveTasks();
+        }
+
+        taskForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            addTask(taskInput.value, taskDate.value);
+            play(addSound);
+            taskInput.value = "";
+            taskDate.value = "";
+            filterTasks("");
+        });
+
+        function renderTasks() {
+            const start = (currentPage - 1) * itemsPerPage;
+            const current = filteredTasks.slice(start, start + itemsPerPage);
+            taskTableBody.innerHTML = "";
+            emptyMessage.style.display = filteredTasks.length ? "none" : "block";
+
+            current.forEach((task, i) => {
+                const tr = document.createElement("tr");
+                tr.className = "hover:bg-white hover:bg-opacity-10 transition";
+                const taskIndex = tasks.indexOf(task);
+                tr.innerHTML = `
+                    <td class="px-4 py-3">${task.completed ? `<s>${task.text}</s>` : task.text}</td>
+                    <td class="px-4 py-3 hidden md:table-cell">${task.date || "-"}</td>
+                    <td class="px-4 py-3 hidden md:table-cell">
+                        <input type="checkbox" ${task.completed ? "checked" : ""} 
+                        onchange="toggleTask(${taskIndex})">
+                    </td>
+                    <td class="px-4 py-3 space-x-2">
+                        <button onclick="toggleTask(${taskIndex})" class="text-green-300 text-xl">✔</button>
+                        <button onclick="editTask(${taskIndex})" class="text-yellow-300 text-xl">✎</button>
+                        <button onclick="removeTask(${taskIndex})" class="text-red-300 text-xl">🗑</button>
+                    </td>
+                `;
+                taskTableBody.appendChild(tr);
+            });
+            updatePagination();
+        }
+
+        function toggleTask(index) {
+            tasks[index].completed = !tasks[index].completed;
+            saveTasks();
+            play(completeSound);
+            filterTasks(searchInput.value);
+        }
+
+        function editTask(index) {
+            const t = prompt("Editar tarea:", tasks[index].text);
+            if (t) {
+                tasks[index].text = t;
+                saveTasks();
+                filterTasks(searchInput.value);
+            }
+        }
+
+        function removeTask(index) {
+            if (confirm("¿Eliminar tarea?")) {
+                tasks.splice(index, 1);
+                saveTasks();
+                play(deleteSound);
+                filterTasks(searchInput.value);
+            }
+        }
+
+        function filterTasks(word) {
+            filteredTasks = word
+                ? tasks.filter(t => t.text.toLowerCase().includes(word.toLowerCase()))
+                : tasks;
+            currentPage = 1;
+            renderTasks();
+        }
+
+        function updatePagination() {
+            const total = Math.ceil(filteredTasks.length / itemsPerPage);
+            pageInfo.textContent = `Página ${currentPage} de ${total}`;
+            prevPageBtn.disabled = currentPage === 1;
+            nextPageBtn.disabled = currentPage === total;
+        }
+
+        searchInput.addEventListener("input", e => filterTasks(e.target.value));
+        prevPageBtn.onclick = () => { currentPage--; renderTasks(); };
+        nextPageBtn.onclick = () => { currentPage++; renderTasks(); };
+
+
+        function guardarNotas() {
+            const texto = document.getElementById("notas-texto").value.trim();
+            if (!texto) {
+                alert("Escribe algo antes de guardar.");
+                return;
+            }
+
+            let historial = JSON.parse(localStorage.getItem("historial-notas") || "[]");
+            historial.unshift({
+                contenido: texto,
+                fecha: new Date().toLocaleString("es-ES", {
+                    day: "2-digit",
+                    month: "2-digit",
+                    year: "2-digit",
+                    hour: "2-digit",
+                    minute: "2-digit"
+                })
+            });
+
+            localStorage.setItem("historial-notas", JSON.stringify(historial));
+            document.getElementById("notas-texto").value = "";
+            mostrarHistorialNotas();
+        }
+
+        function mostrarHistorialNotas() {
+            const historial = JSON.parse(localStorage.getItem("historial-notas") || "[]");
+            const contenedor = document.getElementById("historial-notas");
+            contenedor.innerHTML = "";
+
+            if (historial.length === 0) {
+                contenedor.innerHTML = "<p class='text-sm text-blue-300 italic'>No hay notas guardadas aún.</p>";
+                return;
+            }
+
+            historial.forEach((nota, index) => {
+                const item = document.createElement("div");
+                item.className = "bg-white bg-opacity-10 p-3 rounded text-sm";
+                item.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="whitespace-pre-wrap break-words">${nota.contenido}</p>
+                            <p class="text-xs text-blue-400 mt-1">${nota.fecha}</p>
+                        </div>
+                        <button onclick="eliminarNota(${index})" class="text-red-400 hover:text-red-200 text-lg ml-2">&times;</button>
+                    </div>
+                `;
+                contenedor.appendChild(item);
+            });
+        }
+
+        function eliminarNota(index) {
+            let historial = JSON.parse(localStorage.getItem("historial-notas") || "[]");
+            historial.splice(index, 1);
+            localStorage.setItem("historial-notas", JSON.stringify(historial));
+            mostrarHistorialNotas();
+        }
+
+
+        function agregarEnlace() {
+            const url = document.getElementById("enlace-url").value.trim();
+            if (!url) {
+                alert("Ingresa una URL válida");
+                return;
+            }
+            let enlaces = JSON.parse(localStorage.getItem("enlaces-informativos") || "[]");
+            if (!enlaces.includes(url)) {
+                enlaces.push(url);
+                localStorage.setItem("enlaces-informativos", JSON.stringify(enlaces));
+            }
+            renderEnlaces();
+            document.getElementById("enlace-url").value = "";
+        }
+
+        function renderEnlaces() {
+            const enlaces = JSON.parse(localStorage.getItem("enlaces-informativos") || "[]");
+            const contenedor = document.getElementById("lista-enlaces");
+            contenedor.innerHTML = "";
+            enlaces.forEach(url => {
+                const item = document.createElement("div");
+                item.className = "flex justify-between items-center bg-white bg-opacity-10 p-2 rounded";
+                item.innerHTML = `
+                    <a href="${url}" target="_blank" class="text-blue-300 hover:underline truncate">${url}</a>
+                    <button onclick="eliminarEnlace('${url}')" class="text-red-400 text-lg">&times;</button>
+                `;
+                contenedor.appendChild(item);
+            });
+            if (enlaces.length === 0) {
+                contenedor.innerHTML = "<p class='text-blue-200 text-sm'>Aún no hay enlaces.</p>";
+            }
+        }
+
+        function eliminarEnlace(urlAEliminar) {
+            let enlaces = JSON.parse(localStorage.getItem("enlaces-informativos") || "[]");
+            enlaces = enlaces.filter(url => url !== urlAEliminar);
+            localStorage.setItem("enlaces-informativos", JSON.stringify(enlaces));
+            renderEnlaces();
+        }
+
+
+        function closeMobileMenu() {
+            document.getElementById('menu-toggle').checked = false;
+        }
+
+        function openModal(id) {
+            document.getElementById(id).style.display = 'block';
+            document.body.style.overflow = 'hidden';
+            mostrarHistorialNotas();
+            renderEnlaces();
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+            document.body.style.overflow = '';
+        }
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                closeModal(event.target.id);
+            }
+        };
+
+        window.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal').forEach(modal => {
+                    if (modal.style.display === 'block') {
+                        closeModal(modal.id);
+                    }
+                });
+            }
+        });
+
+        renderTasks();
+    </script>
+
+</body>
+</html>
